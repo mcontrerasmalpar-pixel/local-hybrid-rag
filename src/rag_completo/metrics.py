@@ -1,4 +1,4 @@
-"""Métricas de recuperación para RAG: Recall@k y MRR (Mean Reciprocal Rank)."""
+"""Retrieval evaluation metrics for RAG: Recall@k and MRR (Mean Reciprocal Rank)."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def recall_at_k(
     relevant_pages: Sequence[dict[str, object]],
     k: int,
 ) -> float:
-    """Proporción de páginas relevantes únicas recuperadas dentro del top-k."""
+    """Fraction of unique relevant pages retrieved within the top-k results."""
     if not relevant_pages:
         return 1.0
     if k <= 0:
@@ -39,7 +39,7 @@ def reciprocal_rank(
     relevant_pages: Sequence[dict[str, object]],
     k: int | None = None,
 ) -> float:
-    """Reciprocal Rank (1/rank) del primer chunk relevante encontrado."""
+    """Reciprocal Rank (1/rank) of the first relevant chunk found."""
     if not relevant_pages:
         return 0.0
     candidates = retrieved if k is None else retrieved[:k]
@@ -50,7 +50,7 @@ def reciprocal_rank(
 
 
 def mean_reciprocal_rank(rr_scores: Sequence[float]) -> float:
-    """Promedio de Reciprocal Rank sobre un conjunto de consultas."""
+    """Mean Reciprocal Rank across a set of queries."""
     if not rr_scores:
         return 0.0
     return sum(rr_scores) / len(rr_scores)

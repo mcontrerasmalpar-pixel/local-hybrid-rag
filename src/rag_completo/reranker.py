@@ -1,4 +1,4 @@
-"""Reranking local con Cross-Encoder de SentenceTransformers."""
+"""Local Cross-Encoder reranking via SentenceTransformers."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from rag_completo.models import RetrievedChunk
 
 
 class LocalReranker:
-    """Reordena candidatos (query, chunk) usando atención cruzada."""
+    """Re-scores (query, chunk) pairs using cross-attention."""
 
     def __init__(self, model_name: str) -> None:
         self.model_name = model_name

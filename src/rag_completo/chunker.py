@@ -1,4 +1,4 @@
-"""Chunking semántico/estructural con solapamiento (overlap) y metadatos."""
+"""Sentence-aware chunking with configurable overlap and citation metadata."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n{2,}")
 
 
 def _estimate_tokens(text: str) -> int:
-    """Estimación rápida de tokens (~1.3 tokens por palabra en español)."""
+    """Fast token estimate (~1.3 tokens per whitespace-delimited word)."""
     return max(1, int(len(text.split()) * 1.3))
 
 
@@ -19,11 +19,11 @@ def split_text_with_overlap(
     chunk_size: int = 600,
     chunk_overlap: int = 120,
 ) -> list[str]:
-    """Divide texto respetando límites de oraciones/párrafos con overlap configurable."""
+    """Split text along sentence/paragraph boundaries with configurable overlap."""
     if chunk_size <= 0:
-        raise ValueError("chunk_size debe ser mayor que 0")
+        raise ValueError("chunk_size must be greater than 0")
     if chunk_overlap < 0 or chunk_overlap >= chunk_size:
-        raise ValueError("chunk_overlap debe estar en [0, chunk_size)")
+        raise ValueError("chunk_overlap must be in [0, chunk_size)")
 
     normalized = text.strip()
     if not normalized:
@@ -37,7 +37,7 @@ def split_text_with_overlap(
     current_len = 0
 
     for unit in units:
-        # Si una sola oración supera chunk_size, la partimos por palabras
+        # If a single sentence exceeds chunk_size, fall back to word-level splitting
         if len(unit) > chunk_size:
             if current_units:
                 chunks.append(" ".join(current_units))
@@ -50,7 +50,6 @@ def split_text_with_overlap(
                 added = len(word) + (1 if buf else 0)
                 if buf and buf_len + added > chunk_size:
                     chunks.append(" ".join(buf))
-                    # Conservar cola de palabras como overlap
                     overlap_buf: list[str] = []
                     overlap_len = 0
                     for w in reversed(buf):
@@ -70,7 +69,7 @@ def split_text_with_overlap(
         if current_units and current_len + added_len > chunk_size:
             chunks.append(" ".join(current_units))
 
-            # Construir overlap tomando las últimas oraciones que quepan en chunk_overlap
+            # Build overlap from trailing sentences that fit within chunk_overlap
             overlap_units: list[str] = []
             overlap_len = 0
             for prev in reversed(current_units):
@@ -97,7 +96,7 @@ def chunk_pages(
     chunk_size: int = 600,
     chunk_overlap: int = 120,
 ) -> list[Chunk]:
-    """Convierte páginas de PDF en chunks con metadatos de citación."""
+    """Convert extracted PDF pages into chunks with citation metadata."""
     chunks: list[Chunk] = []
     for page in pages:
         pieces = split_text_with_overlap(

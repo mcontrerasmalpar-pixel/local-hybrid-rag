@@ -1,4 +1,4 @@
-"""Generación de embeddings 100% locales con SentenceTransformers."""
+"""Local embedding generation using SentenceTransformers."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from sentence_transformers import SentenceTransformer
 
 
 class LocalEmbedder:
-    """Wrapper ligero sobre SentenceTransformer con normalización L2."""
+    """Thin wrapper around SentenceTransformer with L2 normalization."""
 
     def __init__(self, model_name: str) -> None:
         self.model_name = model_name
@@ -19,7 +19,7 @@ class LocalEmbedder:
         else:
             dim = self._model.get_sentence_embedding_dimension()
         if dim is None:
-            raise RuntimeError(f"No se pudo determinar la dimensión del modelo {self.model_name}")
+            raise RuntimeError(f"Could not determine embedding dimension for {self.model_name}")
         return int(dim)
 
     def embed_texts(self, texts: list[str], batch_size: int = 32) -> list[list[float]]:

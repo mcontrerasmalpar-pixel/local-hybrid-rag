@@ -1,7 +1,7 @@
 [project]
 name = "rag-completo"
 version = "0.1.0"
-description = "Pipeline RAG completo 100% local: PDFs -> chunking -> embeddings -> búsqueda híbrida (pgvector + FTS/BM25) -> rerank -> citas -> evaluación con AI-as-judge."
+description = "End-to-end 100% local RAG pipeline: PDFs -> chunking -> embeddings -> hybrid search (pgvector + FTS/BM25 + RRF) -> Cross-Encoder rerank -> grounded citations -> AI-as-Judge evaluation."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11,<3.14"

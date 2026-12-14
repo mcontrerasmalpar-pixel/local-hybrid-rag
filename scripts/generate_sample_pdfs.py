@@ -1,6 +1,6 @@
-"""Genera PDFs técnicos realistas de ejemplo y el dataset de evaluación de 10 preguntas.
+"""Generate realistic sample technical PDFs and the 10-question golden evaluation dataset.
 
-Ejecución:
+Usage:
     uv run python scripts/generate_sample_pdfs.py
 """
 
@@ -21,165 +21,159 @@ EVAL_PATH = ROOT_DIR / "data" / "eval_questions.json"
 
 DOCUMENTS: list[dict] = [
     {
-        "doc_id": "politica_seguridad_datos",
-        "filename": "politica_seguridad_datos.pdf",
-        "title": "AndesCloud Ingeniería — Política de Seguridad y Privacidad de Datos (v3.2)",
+        "doc_id": "data_security_policy",
+        "filename": "data_security_policy.pdf",
+        "title": "AndesCloud Engineering — Data Security & Privacy Policy (v3.2)",
         "pages": [
             [
-                ("1. Clasificación y Cifrado de Datos", "Heading2"),
+                ("1. Data Classification and Encryption", "Heading2"),
                 (
-                    "Todos los datos almacenados en los sistemas de producción de AndesCloud se clasifican en cuatro niveles: "
-                    "Público, Interno, Confidencial y Restringido. Los datos clasificados como Confidenciales o Restringidos "
-                    "deben cifrarse en reposo utilizando AES-256-GCM y en tránsito mediante TLS 1.3 como mínimo. "
-                    "El uso de TLS 1.1 o versiones anteriores está estrictamente prohibido en cualquier entorno."
+                    "All data stored across AndesCloud production systems is classified into four tiers: "
+                    "Public, Internal, Confidential, and Restricted. Data classified as Confidential or Restricted "
+                    "must be encrypted at rest using AES-256-GCM and in transit using TLS 1.3 at minimum. "
+                    "TLS 1.1 and earlier versions are strictly prohibited across all environments."
                 ),
                 (
-                    "La gestión de claves criptográficas se centraliza en el servicio KMS corporativo. Las claves maestras "
-                    "de cifrado (CMK) deben rotarse automáticamente cada 90 días, mientras que las claves de acceso a APIs "
-                    "externas y secretos de aplicación deben rotarse cada 60 días mediante bóvedas automatizadas."
+                    "Cryptographic key management is centralized in the corporate KMS. Customer Master Keys (CMKs) "
+                    "must rotate automatically every 90 days, while external API keys and application secrets "
+                    "must rotate every 60 days through automated secret vaults."
                 ),
-                ("2. Control de Acceso y Principio de Mínimo Privilegio", "Heading2"),
+                ("2. Access Control and Least Privilege", "Heading2"),
                 (
-                    "El acceso a bases de datos de producción se rige por Control de Acceso Basado en Roles (RBAC) y "
-                    "autenticación multifactor (MFA) obligatoria con llaves FIDO2 o TOTP. Ningún ingeniero posee permisos "
-                    "permanentes de escritura en producción; cualquier intervención requiere elevación temporal (Just-In-Time) "
-                    "aprobada por un Tech Lead, con una duración máxima de 4 horas y registro completo de auditoría."
+                    "Production database access is enforced via Role-Based Access Control (RBAC) and mandatory "
+                    "multi-factor authentication (MFA) using FIDO2 hardware keys or TOTP. No engineer holds standing "
+                    "write privileges in production; any intervention requires Just-In-Time (JIT) elevation approved by "
+                    "a Tech Lead, capped at 4 hours with full audit logging."
                 ),
             ],
             [
-                ("3. Retención de Logs y Eliminación Segura", "Heading2"),
+                ("3. Log Retention and Secure Deletion", "Heading2"),
                 (
-                    "Los registros de auditoría de seguridad (audit logs) se conservan durante 365 días en almacenamiento "
-                    "inmutable (WORM) para cumplir con auditorías SOC 2 Tipo II. Los logs operativos de aplicación se "
-                    "retienen durante 30 días en caliente y 90 días en archivo frío antes de su purga automática."
+                    "Security audit logs are retained for 365 days in immutable (WORM) storage to satisfy SOC 2 Type II "
+                    "compliance audits. Operational application logs are kept for 30 days in hot storage and 90 days "
+                    "in cold archive before automated purge."
                 ),
                 (
-                    "Ante una solicitud de derecho al olvido (GDPR o normativa local equivalente), el sistema debe completar "
-                    "la anonimización o borrado lógico y físico en bases primarias dentro de un plazo máximo de 15 días hábiles, "
-                    "y en copias de respaldo dentro de 30 días calendario."
+                    "Upon receiving a right-to-erasure request (GDPR or equivalent regulation), the platform must "
+                    "complete anonymization or physical deletion in primary databases within 15 business days, and "
+                    "across backup snapshots within 30 calendar days."
                 ),
-                ("4. Respuesta ante Incidentes de Seguridad", "Heading2"),
+                ("4. Security Incident Response", "Heading2"),
                 (
-                    "Los incidentes de severidad P1 (fuga confirmada de datos Restringidos o compromiso de credenciales raíz) "
-                    "tienen un SLA de respuesta inicial de 15 minutos las 24 horas del día, los 7 días de la semana. "
-                    "El equipo de Respuesta a Incidentes (CSIRT) debe emitir una notificación preliminar al Comité de Seguridad "
-                    "en menos de 2 horas y publicar un informe post-mortem sin culpables (blameless) dentro de las 72 horas "
-                    "posteriores a la contención del incidente."
+                    "Severity P1 incidents (confirmed breach of Restricted data or compromised root credentials) "
+                    "carry an initial response SLA of 15 minutes, 24/7. The Incident Response Team (CSIRT) must issue "
+                    "a preliminary notification to the Security Committee within 2 hours and publish a blameless "
+                    "post-mortem report within 72 hours of containment."
                 ),
             ],
         ],
     },
     {
-        "doc_id": "arquitectura_microservicios",
-        "filename": "arquitectura_microservicios.pdf",
-        "title": "AndesCloud Ingeniería — Estándar de Arquitectura de Microservicios (v2.4)",
+        "doc_id": "microservices_architecture",
+        "filename": "microservices_architecture.pdf",
+        "title": "AndesCloud Engineering — Microservices Architecture Standard (v2.4)",
         "pages": [
             [
-                ("1. Stack Tecnológico Aprobado", "Heading2"),
+                ("1. Approved Technology Stack", "Heading2"),
                 (
-                    "El stack estándar para servicios backend en AndesCloud se compone de Python 3.12 con FastAPI para APIs "
-                    "REST y servicios de IA, PostgreSQL 16 (con extensión pgvector para workloads semánticos) como base de datos "
-                    "relacional principal, Redis 7 para caché distribuida y bloqueo optimista, y Apache Kafka como bus de "
-                    "eventos asíncronos entre dominios acotados."
+                    "The standard backend stack at AndesCloud consists of Python 3.12 with FastAPI for REST APIs and "
+                    "AI services, PostgreSQL 16 (with the pgvector extension for semantic workloads) as the primary "
+                    "relational database, Redis 7 for distributed caching and optimistic locking, and Apache Kafka "
+                    "as the asynchronous event bus between bounded contexts."
                 ),
-                ("2. Resiliencia, Rate Limiting y Circuit Breakers", "Heading2"),
+                ("2. Resilience, Rate Limiting, and Circuit Breakers", "Heading2"),
                 (
-                    "Todas las APIs públicas pasan por el API Gateway corporativo, que aplica un límite de velocidad "
-                    "(rate limiting) por defecto de 1,200 solicitudes por minuto por tenant usando el algoritmo Token Bucket. "
-                    "Los clientes del plan Enterprise pueden solicitar cuotas personalizadas de hasta 6,000 solicitudes por minuto."
+                    "All public APIs are routed through the corporate API Gateway, which enforces a default rate limit "
+                    "of 1,200 requests per minute per tenant using the Token Bucket algorithm. Enterprise plan customers "
+                    "may request custom quotas of up to 6,000 requests per minute."
                 ),
                 (
-                    "Las llamadas síncronas entre microservicios deben implementar un patrón Circuit Breaker con un timeout "
-                    "máximo de 3 segundos por petición. El circuito se abre tras 5 fallos consecutivos (errores 5xx o timeouts) "
-                    "y permanece en estado abierto durante 30 segundos antes de pasar a estado semi-abierto (half-open) para "
-                    "probar la recuperación del servicio aguas abajo."
+                    "Synchronous calls between microservices must implement a Circuit Breaker pattern with a maximum "
+                    "request timeout of 3 seconds. The circuit trips open after 5 consecutive failures (5xx responses "
+                    "or timeouts) and remains open for 30 seconds before transitioning to half-open to probe downstream recovery."
                 ),
             ],
             [
-                ("3. Observabilidad y Trazabilidad Distribuida", "Heading2"),
+                ("3. Observability and Distributed Tracing", "Heading2"),
                 (
-                    "Todo servicio desplegado debe instrumentarse con OpenTelemetry para exportar trazas distribuidas, "
-                    "métricas Prometheus y logs estructurados en formato JSON. Cada petición HTTP debe propagar la cabecera "
-                    "X-Correlation-ID para correlacionar eventos a través de múltiples microservicios y colas de Kafka."
+                    "Every deployed service must be instrumented with OpenTelemetry to export distributed traces, "
+                    "Prometheus metrics, and structured JSON logs. Each HTTP request must propagate the "
+                    "X-Correlation-ID header to correlate events across microservices and Kafka topics."
                 ),
                 (
-                    "Los tableros de observabilidad deben monitorear obligatoriamente las cuatro señales doradas (Golden Signals): "
-                    "latencia (p50, p95, p99), tráfico (RPS), tasa de errores (porcentaje de respuestas 5xx) y saturación de "
-                    "CPU y memoria. Si la tasa de errores 5xx supera el 1% durante 5 minutos consecutivos, se dispara una alerta "
-                    "automática en PagerDuty al equipo propietario del servicio."
+                    "Observability dashboards must track the four Golden Signals: latency (p50, p95, p99), traffic (RPS), "
+                    "error rate (percentage of 5xx responses), and CPU/memory saturation. If the 5xx error rate exceeds "
+                    "1% for 5 consecutive minutes, an automated PagerDuty alert fires to the owning team."
                 ),
             ],
         ],
     },
     {
-        "doc_id": "guia_onboarding_ingenieria",
-        "filename": "guia_onboarding_ingenieria.pdf",
-        "title": "AndesCloud Ingeniería — Guía de Onboarding y Flujo de Desarrollo (v1.9)",
+        "doc_id": "engineering_onboarding_guide",
+        "filename": "engineering_onboarding_guide.pdf",
+        "title": "AndesCloud Engineering — Onboarding & Development Workflow Guide (v1.9)",
         "pages": [
             [
-                ("1. Flujo de Trabajo con Git y Code Review", "Heading2"),
+                ("1. Git Workflow and Code Review", "Heading2"),
                 (
-                    "AndesCloud utiliza Trunk-Based Development con ramas de vida corta (máximo 2 días). Todo cambio en la "
-                    "rama main requiere un Pull Request (PR) aprobado por al menos 2 ingenieros del equipo, siendo obligatorio "
-                    "que uno de ellos sea propietario del código (CODEOWNER) del módulo afectado."
+                    "AndesCloud follows Trunk-Based Development with short-lived branches (maximum 2 days). Every "
+                    "change merged into main requires a Pull Request (PR) approved by at least 2 engineers on the team, "
+                    "including at least one CODEOWNER of the affected module."
                 ),
                 (
-                    "El pipeline de integración continua (CI) exige superar análisis estático con Ruff, verificación de tipos "
-                    "con Mypy y alcanzar una cobertura mínima de pruebas unitarias del 80% en el código modificado. "
-                    "Los PRs que superen las 400 líneas de código deben dividirse en entregas incrementales salvo autorización "
-                    "explícita del Tech Lead."
+                    "The Continuous Integration (CI) pipeline enforces static linting with Ruff, static type checking "
+                    "with Mypy, and a minimum unit test coverage of 80% on modified code. PRs exceeding 400 lines of "
+                    "code must be split into incremental deliveries unless explicitly approved by a Tech Lead."
                 ),
             ],
             [
-                ("2. Despliegues Progresivos (Canary) y Guardias On-Call", "Heading2"),
+                ("2. Progressive Canary Deployments and On-Call Rotation", "Heading2"),
                 (
-                    "Los despliegues a producción siguen una estrategia Canary automatizada en tres etapas: inicialmente el "
-                    "5% del tráfico se enruta a la nueva versión durante 15 minutos; si las métricas de error y latencia son "
-                    "estables, el tráfico escala al 25% durante 30 minutos; finalmente se promueve al 100% del tráfico. "
-                    "Cualquier degradación superior al 15% en la latencia p95 aborta el despliegue automáticamente."
+                    "Production releases follow an automated three-stage Canary strategy: initially 5% of traffic is "
+                    "routed to the new release for 15 minutes; if error and latency metrics remain healthy, traffic "
+                    "scales to 25% for 30 minutes; finally, the release is promoted to 100% of traffic. Any p95 "
+                    "latency degradation above 15% automatically aborts the rollout."
                 ),
                 (
-                    "La rotación de guardias on-call tiene turnos semanales de lunes a lunes. Los ingenieros de nuevo ingreso "
-                    "no ingresan a la rotación principal durante sus primeros 60 días; durante ese periodo realizan al menos "
-                    "dos semanas de guardia en modo sombra (shadow on-call) acompañados por un ingeniero senior. "
-                    "Cada semana de guardia principal otorga un bono compensatorio y un día libre adicional al mes siguiente."
+                    "On-call rotations run in weekly shifts from Monday to Monday. Newly hired engineers do not join "
+                    "the primary rotation during their first 60 days; during that window they complete at least two "
+                    "weeks of shadow on-call paired with a senior engineer. Each primary on-call week earns a "
+                    "compensation bonus plus one additional day off the following month."
                 ),
             ],
         ],
     },
     {
-        "doc_id": "manual_operaciones_ml",
-        "filename": "manual_operaciones_ml.pdf",
-        "title": "AndesCloud Ingeniería — Manual de Operaciones de Machine Learning (MLOps v2.1)",
+        "doc_id": "ml_operations_manual",
+        "filename": "ml_operations_manual.pdf",
+        "title": "AndesCloud Engineering — Machine Learning Operations Manual (MLOps v2.1)",
         "pages": [
             [
-                ("1. Versionado de Modelos y Reproducibilidad", "Heading2"),
+                ("1. Model Versioning and Reproducibility", "Heading2"),
                 (
-                    "Todos los experimentos de entrenamiento, hiperparámetros, métricas de validación y artefactos de modelos "
-                    "se registran obligatoriamente en MLflow Registry. Los conjuntos de datos de entrenamiento se versionan "
-                    "con DVC sobre almacenamiento de objetos inmutable para garantizar la reproducibilidad exacta de cualquier "
-                    "modelo desplegado en producción."
+                    "All training runs, hyperparameters, validation metrics, and model artifacts must be logged in "
+                    "MLflow Registry. Training datasets are versioned with DVC on immutable object storage to "
+                    "guarantee exact reproducibility of every production model."
                 ),
-                ("2. Requisitos de Latencia y Despliegue de Inferencia", "Heading2"),
+                ("2. Inference Latency Targets and Shadow Deployment", "Heading2"),
                 (
-                    "Los modelos de inferencia en línea (online serving) deben cumplir un objetivo de latencia p99 inferior "
-                    "a 180 milisegundos bajo carga pico. Antes de pasar a producción, todo modelo candidato debe ejecutarse "
-                    "en modo sombra (shadow deployment) durante al menos 48 horas recibiendo tráfico real espejado sin afectar "
-                    "las respuestas al usuario final."
+                    "Online serving models must meet a p99 inference latency target under 180 milliseconds under peak "
+                    "load. Before production promotion, every candidate model must run in shadow deployment mode for "
+                    "at least 48 hours receiving mirrored live traffic without impacting user-facing responses."
                 ),
             ],
             [
-                ("3. Monitoreo de Drift y Rollback Automático", "Heading2"),
+                ("3. Drift Monitoring and Automated Rollback", "Heading2"),
                 (
-                    "El sistema de monitoreo de MLOps calcula diariamente el Índice de Estabilidad Poblacional (PSI) sobre "
-                    "las variables de entrada críticas y la distribución de predicciones. Un PSI entre 0.10 y 0.25 genera una "
-                    "alerta preventiva de revisión; un PSI superior a 0.25 se clasifica como data drift severo y dispara "
-                    "automáticamente un pipeline de reentrenamiento supervisado."
+                    "The MLOps monitoring pipeline computes the Population Stability Index (PSI) daily across critical "
+                    "input features and prediction distributions. A PSI between 0.10 and 0.25 triggers a warning alert "
+                    "for investigation; a PSI above 0.25 is classified as severe data drift and automatically triggers "
+                    "a supervised retraining pipeline."
                 ),
                 (
-                    "Si un modelo recién promovido presenta una tasa de error de inferencia superior al 2% durante una ventana "
-                    "de 10 minutos, o si su latencia p99 excede los 350 milisegundos de forma sostenida, el orquestador "
-                    "ejecuta un rollback automático a la última versión estable marcada como Champion en MLflow."
+                    "If a newly promoted model exhibits an inference error rate above 2% over a 10-minute window, or "
+                    "if its p99 latency stays above 350 milliseconds, the orchestrator performs an automatic rollback "
+                    "to the last stable Champion version registered in MLflow."
                 ),
             ],
         ],
@@ -190,89 +184,89 @@ DOCUMENTS: list[dict] = [
 EVAL_QUESTIONS: list[dict] = [
     {
         "id": "q01",
-        "question": "¿Cada cuántos días deben rotarse las claves maestras de cifrado (CMK) y los secretos de aplicación?",
-        "relevant_doc_ids": ["politica_seguridad_datos"],
-        "relevant_pages": [{"doc_id": "politica_seguridad_datos", "page": 1}],
-        "expected_facts": ["CMK cada 90 días", "secretos de aplicación o claves de APIs externas cada 60 días"],
+        "question": "How often must Customer Master Keys (CMKs) and application secrets be rotated?",
+        "relevant_doc_ids": ["data_security_policy"],
+        "relevant_pages": [{"doc_id": "data_security_policy", "page": 1}],
+        "expected_facts": ["CMKs every 90 days", "external API keys and application secrets every 60 days"],
         "category": "numeric",
     },
     {
         "id": "q02",
-        "question": "¿Cuál es el SLA de respuesta inicial para un incidente de seguridad P1 y en qué plazo debe publicarse el post-mortem?",
-        "relevant_doc_ids": ["politica_seguridad_datos"],
-        "relevant_pages": [{"doc_id": "politica_seguridad_datos", "page": 2}],
-        "expected_facts": ["SLA inicial de 15 minutos", "post-mortem sin culpables en 72 horas"],
+        "question": "What is the initial response SLA for a P1 security incident, and when must the post-mortem be published?",
+        "relevant_doc_ids": ["data_security_policy"],
+        "relevant_pages": [{"doc_id": "data_security_policy", "page": 2}],
+        "expected_facts": ["15-minute initial response SLA", "blameless post-mortem within 72 hours"],
         "category": "numeric",
     },
     {
         "id": "q03",
-        "question": "¿Durante cuánto tiempo se conservan los registros de auditoría de seguridad y bajo qué tipo de almacenamiento?",
-        "relevant_doc_ids": ["politica_seguridad_datos"],
-        "relevant_pages": [{"doc_id": "politica_seguridad_datos", "page": 2}],
-        "expected_facts": ["365 días", "almacenamiento inmutable (WORM)", "SOC 2 Tipo II"],
+        "question": "How long are security audit logs retained and in what kind of storage?",
+        "relevant_doc_ids": ["data_security_policy"],
+        "relevant_pages": [{"doc_id": "data_security_policy", "page": 2}],
+        "expected_facts": ["365 days", "immutable (WORM) storage", "SOC 2 Type II"],
         "category": "factual",
     },
     {
         "id": "q04",
-        "question": "¿Cuál es el límite de rate limiting por defecto en el API Gateway y qué algoritmo se utiliza?",
-        "relevant_doc_ids": ["arquitectura_microservicios"],
-        "relevant_pages": [{"doc_id": "arquitectura_microservicios", "page": 1}],
-        "expected_facts": ["1,200 solicitudes por minuto por tenant", "algoritmo Token Bucket"],
+        "question": "What is the default API Gateway rate limit per tenant and which algorithm is used?",
+        "relevant_doc_ids": ["microservices_architecture"],
+        "relevant_pages": [{"doc_id": "microservices_architecture", "page": 1}],
+        "expected_facts": ["1,200 requests per minute per tenant", "Token Bucket algorithm"],
         "category": "factual",
     },
     {
         "id": "q05",
-        "question": "¿Cómo está configurado el Circuit Breaker entre microservicios (fallos, timeout y tiempo abierto)?",
-        "relevant_doc_ids": ["arquitectura_microservicios"],
-        "relevant_pages": [{"doc_id": "arquitectura_microservicios", "page": 1}],
-        "expected_facts": ["timeout máximo de 3 segundos", "se abre tras 5 fallos consecutivos", "permanece abierto 30 segundos"],
+        "question": "How is the Circuit Breaker configured between microservices (timeout, failure threshold, and open duration)?",
+        "relevant_doc_ids": ["microservices_architecture"],
+        "relevant_pages": [{"doc_id": "microservices_architecture", "page": 1}],
+        "expected_facts": ["3-second max timeout", "opens after 5 consecutive failures", "stays open for 30 seconds"],
         "category": "multi_detail",
     },
     {
         "id": "q06",
-        "question": "¿Qué cabecera HTTP debe propagarse para la trazabilidad distribuida y qué umbral de errores 5xx dispara PagerDuty?",
-        "relevant_doc_ids": ["arquitectura_microservicios"],
-        "relevant_pages": [{"doc_id": "arquitectura_microservicios", "page": 2}],
-        "expected_facts": ["X-Correlation-ID", "tasa de errores 5xx superior al 1% durante 5 minutos consecutivos"],
+        "question": "Which HTTP header must be propagated for distributed tracing, and what 5xx error threshold triggers PagerDuty?",
+        "relevant_doc_ids": ["microservices_architecture"],
+        "relevant_pages": [{"doc_id": "microservices_architecture", "page": 2}],
+        "expected_facts": ["X-Correlation-ID", "5xx error rate above 1% for 5 consecutive minutes"],
         "category": "multi_detail",
     },
     {
         "id": "q07",
-        "question": "¿Cuántas aprobaciones requiere un Pull Request y cuál es la cobertura mínima de pruebas unitarias exigida por CI?",
-        "relevant_doc_ids": ["guia_onboarding_ingenieria"],
-        "relevant_pages": [{"doc_id": "guia_onboarding_ingenieria", "page": 1}],
-        "expected_facts": ["al menos 2 ingenieros (uno CODEOWNER)", "cobertura mínima del 80%"],
+        "question": "How many approvals are required for a Pull Request and what is the minimum CI unit test coverage?",
+        "relevant_doc_ids": ["engineering_onboarding_guide"],
+        "relevant_pages": [{"doc_id": "engineering_onboarding_guide", "page": 1}],
+        "expected_facts": ["at least 2 engineers including one CODEOWNER", "minimum 80% unit test coverage"],
         "category": "procedural",
     },
     {
         "id": "q08",
-        "question": "¿Cuáles son las etapas porcentuales del despliegue Canary y cuánto dura cada etapa antes de pasar al 100%?",
-        "relevant_doc_ids": ["guia_onboarding_ingenieria"],
-        "relevant_pages": [{"doc_id": "guia_onboarding_ingenieria", "page": 2}],
-        "expected_facts": ["5% durante 15 minutos", "25% durante 30 minutos", "luego 100%"],
+        "question": "What are the percentage stages and durations of a Canary deployment before reaching 100%?",
+        "relevant_doc_ids": ["engineering_onboarding_guide"],
+        "relevant_pages": [{"doc_id": "engineering_onboarding_guide", "page": 2}],
+        "expected_facts": ["5% for 15 minutes", "25% for 30 minutes", "then 100%"],
         "category": "procedural",
     },
     {
         "id": "q09",
-        "question": "¿Cuál es el objetivo de latencia p99 para modelos en línea y cuánto tiempo deben correr en modo sombra antes de producción?",
-        "relevant_doc_ids": ["manual_operaciones_ml"],
-        "relevant_pages": [{"doc_id": "manual_operaciones_ml", "page": 1}],
-        "expected_facts": ["latencia p99 inferior a 180 milisegundos", "48 horas en shadow deployment"],
+        "question": "What is the p99 latency target for online inference models and how long must they run in shadow deployment?",
+        "relevant_doc_ids": ["ml_operations_manual"],
+        "relevant_pages": [{"doc_id": "ml_operations_manual", "page": 1}],
+        "expected_facts": ["p99 latency under 180 milliseconds", "at least 48 hours in shadow deployment"],
         "category": "numeric",
     },
     {
         "id": "q10",
-        "question": "¿Qué valor de PSI se considera data drift severo y qué condiciones disparan un rollback automático en MLflow?",
-        "relevant_doc_ids": ["manual_operaciones_ml"],
-        "relevant_pages": [{"doc_id": "manual_operaciones_ml", "page": 2}],
-        "expected_facts": ["PSI superior a 0.25", "error de inferencia superior al 2% por 10 minutos o latencia p99 > 350 ms"],
+        "question": "What PSI threshold indicates severe data drift, and what conditions trigger an automatic MLflow rollback?",
+        "relevant_doc_ids": ["ml_operations_manual"],
+        "relevant_pages": [{"doc_id": "ml_operations_manual", "page": 2}],
+        "expected_facts": ["PSI above 0.25", "inference error rate > 2% over 10 minutes or p99 latency > 350 ms"],
         "category": "multi_detail",
     },
 ]
 
 
 def build_pdf(doc: dict, output_dir: Path) -> Path:
-    """Construye un PDF multipágina con ReportLab."""
+    """Build a multi-page PDF with ReportLab."""
     output_dir.mkdir(parents=True, exist_ok=True)
     pdf_path = output_dir / doc["filename"]
 
@@ -321,7 +315,7 @@ def build_pdf(doc: dict, output_dir: Path) -> Path:
         topMargin=2.2 * cm,
         bottomMargin=2.2 * cm,
         title=doc["title"],
-        author="AndesCloud Ingeniería",
+        author="AndesCloud Engineering",
     )
     pdf.build(story)
     return pdf_path
@@ -334,10 +328,10 @@ def main() -> None:
         json.dumps(EVAL_QUESTIONS, indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
-    print(f"Generados {len(generated)} PDFs en {PDF_DIR}:")
+    print(f"Generated {len(generated)} PDFs in {PDF_DIR}:")
     for path in generated:
         print(f"  - {path.name}")
-    print(f"Dataset de evaluación guardado en {EVAL_PATH} ({len(EVAL_QUESTIONS)} preguntas).")
+    print(f"Evaluation dataset saved to {EVAL_PATH} ({len(EVAL_QUESTIONS)} questions).")
 
 
 if __name__ == "__main__":

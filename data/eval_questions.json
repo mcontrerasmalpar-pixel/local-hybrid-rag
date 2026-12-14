@@ -1,184 +1,184 @@
 [
   {
     "id": "q01",
-    "question": "¿Cada cuántos días deben rotarse las claves maestras de cifrado (CMK) y los secretos de aplicación?",
+    "question": "How often must Customer Master Keys (CMKs) and application secrets be rotated?",
     "relevant_doc_ids": [
-      "politica_seguridad_datos"
+      "data_security_policy"
     ],
     "relevant_pages": [
       {
-        "doc_id": "politica_seguridad_datos",
+        "doc_id": "data_security_policy",
         "page": 1
       }
     ],
     "expected_facts": [
-      "CMK cada 90 días",
-      "secretos de aplicación o claves de APIs externas cada 60 días"
+      "CMKs every 90 days",
+      "external API keys and application secrets every 60 days"
     ],
     "category": "numeric"
   },
   {
     "id": "q02",
-    "question": "¿Cuál es el SLA de respuesta inicial para un incidente de seguridad P1 y en qué plazo debe publicarse el post-mortem?",
+    "question": "What is the initial response SLA for a P1 security incident, and when must the post-mortem be published?",
     "relevant_doc_ids": [
-      "politica_seguridad_datos"
+      "data_security_policy"
     ],
     "relevant_pages": [
       {
-        "doc_id": "politica_seguridad_datos",
+        "doc_id": "data_security_policy",
         "page": 2
       }
     ],
     "expected_facts": [
-      "SLA inicial de 15 minutos",
-      "post-mortem sin culpables en 72 horas"
+      "15-minute initial response SLA",
+      "blameless post-mortem within 72 hours"
     ],
     "category": "numeric"
   },
   {
     "id": "q03",
-    "question": "¿Durante cuánto tiempo se conservan los registros de auditoría de seguridad y bajo qué tipo de almacenamiento?",
+    "question": "How long are security audit logs retained and in what kind of storage?",
     "relevant_doc_ids": [
-      "politica_seguridad_datos"
+      "data_security_policy"
     ],
     "relevant_pages": [
       {
-        "doc_id": "politica_seguridad_datos",
+        "doc_id": "data_security_policy",
         "page": 2
       }
     ],
     "expected_facts": [
-      "365 días",
-      "almacenamiento inmutable (WORM)",
-      "SOC 2 Tipo II"
+      "365 days",
+      "immutable (WORM) storage",
+      "SOC 2 Type II"
     ],
     "category": "factual"
   },
   {
     "id": "q04",
-    "question": "¿Cuál es el límite de rate limiting por defecto en el API Gateway y qué algoritmo se utiliza?",
+    "question": "What is the default API Gateway rate limit per tenant and which algorithm is used?",
     "relevant_doc_ids": [
-      "arquitectura_microservicios"
+      "microservices_architecture"
     ],
     "relevant_pages": [
       {
-        "doc_id": "arquitectura_microservicios",
+        "doc_id": "microservices_architecture",
         "page": 1
       }
     ],
     "expected_facts": [
-      "1,200 solicitudes por minuto por tenant",
-      "algoritmo Token Bucket"
+      "1,200 requests per minute per tenant",
+      "Token Bucket algorithm"
     ],
     "category": "factual"
   },
   {
     "id": "q05",
-    "question": "¿Cómo está configurado el Circuit Breaker entre microservicios (fallos, timeout y tiempo abierto)?",
+    "question": "How is the Circuit Breaker configured between microservices (timeout, failure threshold, and open duration)?",
     "relevant_doc_ids": [
-      "arquitectura_microservicios"
+      "microservices_architecture"
     ],
     "relevant_pages": [
       {
-        "doc_id": "arquitectura_microservicios",
+        "doc_id": "microservices_architecture",
         "page": 1
       }
     ],
     "expected_facts": [
-      "timeout máximo de 3 segundos",
-      "se abre tras 5 fallos consecutivos",
-      "permanece abierto 30 segundos"
+      "3-second max timeout",
+      "opens after 5 consecutive failures",
+      "stays open for 30 seconds"
     ],
     "category": "multi_detail"
   },
   {
     "id": "q06",
-    "question": "¿Qué cabecera HTTP debe propagarse para la trazabilidad distribuida y qué umbral de errores 5xx dispara PagerDuty?",
+    "question": "Which HTTP header must be propagated for distributed tracing, and what 5xx error threshold triggers PagerDuty?",
     "relevant_doc_ids": [
-      "arquitectura_microservicios"
+      "microservices_architecture"
     ],
     "relevant_pages": [
       {
-        "doc_id": "arquitectura_microservicios",
+        "doc_id": "microservices_architecture",
         "page": 2
       }
     ],
     "expected_facts": [
       "X-Correlation-ID",
-      "tasa de errores 5xx superior al 1% durante 5 minutos consecutivos"
+      "5xx error rate above 1% for 5 consecutive minutes"
     ],
     "category": "multi_detail"
   },
   {
     "id": "q07",
-    "question": "¿Cuántas aprobaciones requiere un Pull Request y cuál es la cobertura mínima de pruebas unitarias exigida por CI?",
+    "question": "How many approvals are required for a Pull Request and what is the minimum CI unit test coverage?",
     "relevant_doc_ids": [
-      "guia_onboarding_ingenieria"
+      "engineering_onboarding_guide"
     ],
     "relevant_pages": [
       {
-        "doc_id": "guia_onboarding_ingenieria",
+        "doc_id": "engineering_onboarding_guide",
         "page": 1
       }
     ],
     "expected_facts": [
-      "al menos 2 ingenieros (uno CODEOWNER)",
-      "cobertura mínima del 80%"
+      "at least 2 engineers including one CODEOWNER",
+      "minimum 80% unit test coverage"
     ],
     "category": "procedural"
   },
   {
     "id": "q08",
-    "question": "¿Cuáles son las etapas porcentuales del despliegue Canary y cuánto dura cada etapa antes de pasar al 100%?",
+    "question": "What are the percentage stages and durations of a Canary deployment before reaching 100%?",
     "relevant_doc_ids": [
-      "guia_onboarding_ingenieria"
+      "engineering_onboarding_guide"
     ],
     "relevant_pages": [
       {
-        "doc_id": "guia_onboarding_ingenieria",
+        "doc_id": "engineering_onboarding_guide",
         "page": 2
       }
     ],
     "expected_facts": [
-      "5% durante 15 minutos",
-      "25% durante 30 minutos",
-      "luego 100%"
+      "5% for 15 minutes",
+      "25% for 30 minutes",
+      "then 100%"
     ],
     "category": "procedural"
   },
   {
     "id": "q09",
-    "question": "¿Cuál es el objetivo de latencia p99 para modelos en línea y cuánto tiempo deben correr en modo sombra antes de producción?",
+    "question": "What is the p99 latency target for online inference models and how long must they run in shadow deployment?",
     "relevant_doc_ids": [
-      "manual_operaciones_ml"
+      "ml_operations_manual"
     ],
     "relevant_pages": [
       {
-        "doc_id": "manual_operaciones_ml",
+        "doc_id": "ml_operations_manual",
         "page": 1
       }
     ],
     "expected_facts": [
-      "latencia p99 inferior a 180 milisegundos",
-      "48 horas en shadow deployment"
+      "p99 latency under 180 milliseconds",
+      "at least 48 hours in shadow deployment"
     ],
     "category": "numeric"
   },
   {
     "id": "q10",
-    "question": "¿Qué valor de PSI se considera data drift severo y qué condiciones disparan un rollback automático en MLflow?",
+    "question": "What PSI threshold indicates severe data drift, and what conditions trigger an automatic MLflow rollback?",
     "relevant_doc_ids": [
-      "manual_operaciones_ml"
+      "ml_operations_manual"
     ],
     "relevant_pages": [
       {
-        "doc_id": "manual_operaciones_ml",
+        "doc_id": "ml_operations_manual",
         "page": 2
       }
     ],
     "expected_facts": [
-      "PSI superior a 0.25",
-      "error de inferencia superior al 2% por 10 minutos o latencia p99 > 350 ms"
+      "PSI above 0.25",
+      "inference error rate > 2% over 10 minutes or p99 latency > 350 ms"
     ],
     "category": "multi_detail"
   }

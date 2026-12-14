@@ -1,4 +1,4 @@
-"""Extracción de texto página por página desde archivos PDF."""
+"""Page-by-page text extraction from PDF files."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from rag_completo.models import PageDocument
 
 
 def _clean_page_text(raw_text: str) -> str:
-    """Normaliza espacios preservando saltos de párrafo."""
+    """Normalize whitespace while preserving paragraph boundaries."""
     text = raw_text.replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
@@ -19,7 +19,7 @@ def _clean_page_text(raw_text: str) -> str:
 
 
 def load_pdf(pdf_path: Path) -> list[PageDocument]:
-    """Extrae páginas no vacías de un PDF conservando metadatos de página."""
+    """Extract non-empty pages from a PDF while preserving page metadata."""
     reader = PdfReader(str(pdf_path))
     doc_id = pdf_path.stem
     pages: list[PageDocument] = []
@@ -40,13 +40,13 @@ def load_pdf(pdf_path: Path) -> list[PageDocument]:
 
 
 def load_pdfs_from_dir(pdf_dir: Path) -> list[PageDocument]:
-    """Carga todos los PDFs de un directorio en orden determinista."""
+    """Load all PDFs from a directory in deterministic order."""
     if not pdf_dir.exists():
-        raise FileNotFoundError(f"No existe el directorio de PDFs: {pdf_dir}")
+        raise FileNotFoundError(f"PDF directory does not exist: {pdf_dir}")
 
     pdf_files = sorted(pdf_dir.glob("*.pdf"))
     if not pdf_files:
-        raise FileNotFoundError(f"No se encontraron archivos .pdf en {pdf_dir}")
+        raise FileNotFoundError(f"No .pdf files found in {pdf_dir}")
 
     all_pages: list[PageDocument] = []
     for pdf_file in pdf_files:

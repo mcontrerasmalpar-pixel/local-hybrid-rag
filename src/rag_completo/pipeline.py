@@ -1,4 +1,4 @@
-"""Orquestador principal del pipeline RAG."""
+"""Main orchestrator for the end-to-end RAG pipeline."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from rag_completo.store import HybridStore, InMemoryHybridStore, PgVectorHybridS
 
 
 def build_store(settings: Settings, vector_dim: int = 384) -> HybridStore:
-    """Instancia el backend configurado (pgvector o memory)."""
+    """Instantiate the configured hybrid store backend (pgvector or memory)."""
     if settings.rag_backend == "pgvector":
         return PgVectorHybridStore(
             database_url=settings.database_url,
@@ -25,7 +25,7 @@ def build_store(settings: Settings, vector_dim: int = 384) -> HybridStore:
 
 
 class RAGPipeline:
-    """Pipeline completo: Ingesta -> Híbrido (BM25 + Vectorial) -> Rerank -> Generación con citas."""
+    """End-to-end pipeline: Ingest -> Hybrid (BM25 + Vector) -> Rerank -> Cited Generation."""
 
     def __init__(
         self,
@@ -52,7 +52,7 @@ class RAGPipeline:
         return self.reranker
 
     def ingest_directory(self, pdf_dir: Path, reset: bool = False) -> dict[str, int]:
-        """Ingesta todos los PDFs de un directorio: extracción -> chunking -> embeddings -> store."""
+        """Ingest all PDFs in a directory: extract -> chunk -> embed -> upsert."""
         self.store.init_schema()
         if reset:
             self.store.clear()
@@ -80,7 +80,7 @@ class RAGPipeline:
         retrieval_top_k: int | None = None,
         rerank_top_k: int | None = None,
     ) -> tuple[list[RetrievedChunk], list[RetrievedChunk]]:
-        """Ejecuta búsqueda híbrida (BM25 + vectorial + RRF) y luego reranking Cross-Encoder."""
+        """Run hybrid search (BM25 + vector + RRF) followed by Cross-Encoder reranking."""
         top_k = retrieval_top_k or self.settings.retrieval_top_k
         final_k = rerank_top_k or self.settings.rerank_top_k
 
@@ -100,7 +100,7 @@ class RAGPipeline:
         retrieval_top_k: int | None = None,
         rerank_top_k: int | None = None,
     ) -> RAGResponse:
-        """Ejecuta el flujo RAG completo y retorna respuesta con citas verificables."""
+        """Execute the full RAG flow and return a grounded answer with citations."""
         retrieved, reranked = self.retrieve(
             question,
             retrieval_top_k=retrieval_top_k,

@@ -1,4 +1,4 @@
-"""Configuración centralizada del pipeline RAG."""
+"""Centralized configuration for the RAG pipeline."""
 
 from __future__ import annotations
 

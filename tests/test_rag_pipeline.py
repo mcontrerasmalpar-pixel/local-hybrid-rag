@@ -1,4 +1,4 @@
-"""Pruebas unitarias y de integración del pipeline RAG."""
+"""Unit and integration tests for the RAG pipeline."""
 
 from __future__ import annotations
 
@@ -13,16 +13,16 @@ from rag_completo.store import InMemoryHybridStore, compute_rrf_score
 
 def test_split_text_with_overlap_preserves_content_and_respects_size() -> None:
     text = (
-        "Primera oración sobre seguridad de datos y cifrado AES-256. "
-        "Segunda oración sobre rotación de claves cada noventa días. "
-        "Tercera oración sobre auditoría SOC 2 y retención inmutable. "
-        "Cuarta oración sobre respuesta a incidentes P1 en quince minutos."
+        "First sentence about data security and AES-256 encryption. "
+        "Second sentence about rotating master keys every ninety days. "
+        "Third sentence about SOC 2 audits and immutable log retention. "
+        "Fourth sentence about P1 incident response within fifteen minutes."
     )
     pieces = split_text_with_overlap(text, chunk_size=130, chunk_overlap=40)
     assert len(pieces) >= 2
     assert all(len(p) <= 130 for p in pieces)
     assert "AES-256" in pieces[0]
-    assert "quince minutos" in pieces[-1]
+    assert "fifteen minutes" in pieces[-1]
 
 
 def test_chunk_pages_attaches_metadata() -> None:
@@ -31,7 +31,7 @@ def test_chunk_pages_attaches_metadata() -> None:
             doc_id="doc_test",
             source_file="doc_test.pdf",
             page_number=2,
-            text="Texto breve de prueba para verificar metadatos de página.",
+            text="Short test passage to verify page citation metadata.",
         )
     ]
     chunks = chunk_pages(pages, chunk_size=200, chunk_overlap=40)
@@ -51,11 +51,11 @@ def test_in_memory_hybrid_store_combines_bm25_and_vectors(tmp_path: Path) -> Non
     store.init_schema()
     chunks = [
         Chunk(
-            doc_id="seguridad",
-            source_file="seguridad.pdf",
+            doc_id="security",
+            source_file="security.pdf",
             page_number=1,
             chunk_index=0,
-            content="Las claves maestras CMK deben rotarse cada 90 días con KMS.",
+            content="Customer Master Keys (CMKs) must rotate every 90 days via KMS.",
             token_estimate=14,
             embedding=[1.0, 0.0, 0.0],
         ),
@@ -64,7 +64,7 @@ def test_in_memory_hybrid_store_combines_bm25_and_vectors(tmp_path: Path) -> Non
             source_file="mlops.pdf",
             page_number=2,
             chunk_index=0,
-            content="Un PSI superior a 0.25 dispara reentrenamiento automático.",
+            content="A PSI above 0.25 triggers an automatic retraining pipeline.",
             token_estimate=12,
             embedding=[0.0, 1.0, 0.0],
         ),
@@ -72,8 +72,8 @@ def test_in_memory_hybrid_store_combines_bm25_and_vectors(tmp_path: Path) -> Non
     store.upsert_chunks(chunks)
     assert store.count() == 2
 
-    hits = store.hybrid_search("rotación claves CMK 90 días", [0.95, 0.05, 0.0], top_k=2)
-    assert hits[0].doc_id == "seguridad"
+    hits = store.hybrid_search("rotate CMK keys 90 days", [0.95, 0.05, 0.0], top_k=2)
+    assert hits[0].doc_id == "security"
     assert hits[0].vector_rank == 1
     assert hits[0].lexical_rank == 1
 
@@ -94,11 +94,11 @@ def test_metrics_recall_at_k_and_mrr() -> None:
 
 def test_extract_citations_deduplicates_preserving_order() -> None:
     text = (
-        "Las CMK rotan cada 90 días [politica_seguridad_datos p.1] "
-        "y el SLA P1 es 15 min [politica_seguridad_datos p.2]. "
-        "Confirmado en [politica_seguridad_datos p.1]."
+        "CMKs rotate every 90 days [data_security_policy p.1] "
+        "and the P1 SLA is 15 minutes [data_security_policy p.2]. "
+        "Confirmed in [data_security_policy p.1]."
     )
     assert extract_citations(text) == [
-        "[politica_seguridad_datos p.1]",
-        "[politica_seguridad_datos p.2]",
+        "[data_security_policy p.1]",
+        "[data_security_policy p.2]",
     ]

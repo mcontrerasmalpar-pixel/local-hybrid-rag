@@ -1,6 +1,6 @@
-"""Script de evaluación end-to-end sobre 10 preguntas: Recall@k, MRR y Faithfulness (AI-as-Judge).
+"""End-to-end evaluation script over 10 questions: Recall@k, MRR, and AI-as-Judge Faithfulness.
 
-Uso:
+Usage:
     uv run python scripts/evaluate.py --dataset data/eval_questions.json --k 3
     uv run python scripts/evaluate.py --backend memory --k 3
 """
@@ -16,6 +16,7 @@ from rich.markup import escape
 from rich.table import Table
 
 from rag_completo.config import Settings
+from rag_completo.llm import extract_citations
 from rag_completo.metrics import mean_reciprocal_rank, recall_at_k, reciprocal_rank
 from rag_completo.pipeline import RAGPipeline
 
@@ -23,30 +24,30 @@ console = Console()
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Evalúa Recall@k, MRR y Faithfulness (AI-as-Judge).")
+    parser = argparse.ArgumentParser(description="Evaluate Recall@k, MRR, and AI-as-Judge Faithfulness.")
     parser.add_argument(
         "--dataset",
         type=Path,
         default=Path("data/eval_questions.json"),
-        help="Ruta al JSON de preguntas de evaluación.",
+        help="Path to the evaluation questions JSON file.",
     )
-    parser.add_argument("--k", type=int, default=3, help="Valor de k para Recall@k.")
+    parser.add_argument("--k", type=int, default=3, help="Value of k for Recall@k.")
     parser.add_argument(
         "--backend",
         choices=["pgvector", "memory"],
         default=None,
-        help="Sobrescribe RAG_BACKEND (pgvector o memory).",
+        help="Override RAG_BACKEND (pgvector or memory).",
     )
     parser.add_argument(
         "--output",
         type=Path,
         default=Path("eval_report.json"),
-        help="Archivo JSON de salida con el reporte detallado.",
+        help="Output JSON file path for the detailed report.",
     )
     parser.add_argument(
         "--skip-judge",
         action="store_true",
-        help="Evalúa solo retrieval (Recall@k y MRR) sin invocar Ollama.",
+        help="Evaluate retrieval only (Recall@k and MRR) without calling Ollama.",
     )
     return parser.parse_args()
 
@@ -68,7 +69,7 @@ def main() -> None:
     faithfulness_scores: list[float] = []
 
     console.print(
-        f"[bold cyan]Evaluando {len(questions)} preguntas[/bold cyan] "
+        f"[bold cyan]Evaluating {len(questions)} questions[/bold cyan] "
         f"(backend={settings.rag_backend}, k={args.k}, judge={settings.ollama_judge_model})"
     )
 
@@ -99,8 +100,6 @@ def main() -> None:
 
         if not args.skip_judge:
             answer = pipeline.llm.generate_grounded_answer(question, reranked[: settings.rerank_top_k])
-            from rag_completo.llm import extract_citations
-
             citations = extract_citations(answer)
             judge = pipeline.llm.judge_faithfulness(question, answer, reranked[: settings.rerank_top_k])
             faithfulness_scores.append(judge.faithfulness_score)
@@ -146,16 +145,15 @@ def main() -> None:
     report = {"summary": summary, "results": rows}
     args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    # Tabla de resultados por pregunta
-    table = Table(title=f"Resultados de Evaluación RAG ({len(questions)} preguntas)")
+    table = Table(title=f"RAG Evaluation Results ({len(questions)} questions)")
     table.add_column("ID")
     table.add_column("Cat.")
-    table.add_column(f"R@{args.k} Híb.", justify="right")
+    table.add_column(f"R@{args.k} Hyb.", justify="right")
     table.add_column(f"R@{args.k} Rerank", justify="right")
-    table.add_column("RR Híb.", justify="right")
+    table.add_column("RR Hyb.", justify="right")
     table.add_column("RR Rerank", justify="right")
     table.add_column("Faithfulness", justify="right")
-    table.add_column("Citas")
+    table.add_column("Citations")
 
     for r in rows:
         faith_str = f"{r['judge']['faithfulness_score']:.2f}" if r["judge"] else "N/A"
@@ -171,9 +169,9 @@ def main() -> None:
         )
 
     console.print(table)
-    console.print("\n[bold green]Resumen Global:[/bold green]")
+    console.print("\n[bold green]Overall Summary:[/bold green]")
     console.print_json(data=summary)
-    console.print(f"\nReporte detallado guardado en [bold]{args.output}[/bold].")
+    console.print(f"\nDetailed report saved to [bold]{args.output}[/bold].")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
-"""Almacenamiento y búsqueda híbrida (BM25/FTS + Vectorial con Reciprocal Rank Fusion).
+"""Hybrid storage and search (BM25/FTS + Vector similarity with Reciprocal Rank Fusion).
 
-Incluye:
-- PgVectorHybridStore: PostgreSQL 16 + pgvector (HNSW coseno) + FTS (tsvector/GIN) fusionados con RRF en SQL.
-- InMemoryHybridStore: BM25Okapi + coseno NumPy + RRF persistido en JSON, ideal para pruebas y ejecución sin Docker.
+Includes:
+- PgVectorHybridStore: PostgreSQL 16 + pgvector (HNSW cosine) + FTS (tsvector/GIN) fused via RRF in SQL.
+- InMemoryHybridStore: BM25Plus + NumPy cosine similarity + RRF persisted to JSON for tests and Dockerless runs.
 """
 
 from __future__ import annotations
@@ -19,11 +19,11 @@ from rank_bm25 import BM25Plus
 
 from rag_completo.models import Chunk, RetrievedChunk
 
-_TOKEN_RE = re.compile(r"[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ]+")
+_TOKEN_RE = re.compile(r"[a-zA-Z0-9]+")
 
 
-def tokenize_spanish(text: str) -> list[str]:
-    """Tokenizador simple en minúsculas preservando caracteres del español."""
+def tokenize_text(text: str) -> list[str]:
+    """Simple lowercase alphanumeric tokenizer."""
     return [tok.lower() for tok in _TOKEN_RE.findall(text)]
 
 
@@ -32,7 +32,7 @@ def compute_rrf_score(
     lexical_rank: int | None,
     rrf_k: int = 60,
 ) -> float:
-    """Calcula Reciprocal Rank Fusion (RRF) para dos rankings 1-indexados."""
+    """Compute Reciprocal Rank Fusion (RRF) for two 1-indexed rankings."""
     score = 0.0
     if vector_rank is not None:
         score += 1.0 / (rrf_k + vector_rank)
@@ -56,7 +56,7 @@ class HybridStore(Protocol):
 
 
 class PgVectorHybridStore:
-    """Backend principal en PostgreSQL + pgvector + FTS (BM25-like) con fusión RRF en SQL."""
+    """Primary backend using PostgreSQL + pgvector + FTS (BM25-like) with SQL RRF fusion."""
 
     def __init__(self, database_url: str, vector_dim: int = 384) -> None:
         self.database_url = database_url
@@ -81,7 +81,7 @@ class PgVectorHybridStore:
             token_estimate INT NOT NULL DEFAULT 0,
             embedding vector({self.vector_dim}) NOT NULL,
             content_tsv tsvector GENERATED ALWAYS AS (
-                to_tsvector('spanish', coalesce(content, ''))
+                to_tsvector('english', coalesce(content, ''))
             ) STORED,
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             UNIQUE (doc_id, page_number, chunk_index)
@@ -119,7 +119,7 @@ class PgVectorHybridStore:
             with conn.cursor() as cur:
                 for chunk in chunks:
                     if chunk.embedding is None:
-                        raise ValueError("Cada chunk debe tener embedding antes de insertarse.")
+                        raise ValueError("Every chunk must have an embedding before upsert.")
                     cur.execute(
                         sql,
                         (
@@ -161,11 +161,11 @@ class PgVectorHybridStore:
             SELECT
                 id,
                 ROW_NUMBER() OVER (
-                    ORDER BY ts_rank_cd(content_tsv, websearch_to_tsquery('spanish', %s)) DESC
+                    ORDER BY ts_rank_cd(content_tsv, websearch_to_tsquery('english', %s)) DESC
                 ) AS lex_rank
             FROM chunks
-            WHERE content_tsv @@ websearch_to_tsquery('spanish', %s)
-            ORDER BY ts_rank_cd(content_tsv, websearch_to_tsquery('spanish', %s)) DESC
+            WHERE content_tsv @@ websearch_to_tsquery('english', %s)
+            ORDER BY ts_rank_cd(content_tsv, websearch_to_tsquery('english', %s)) DESC
             LIMIT %s
         ),
         fused AS (
@@ -215,7 +215,7 @@ class PgVectorHybridStore:
 
 
 class InMemoryHybridStore:
-    """Backend híbrido local (BM25Okapi + coseno NumPy + RRF) persistido en JSON."""
+    """Local hybrid backend (BM25Plus + NumPy cosine similarity + RRF) persisted to JSON."""
 
     def __init__(self, index_path: Path | None = None) -> None:
         self.index_path = index_path
@@ -245,7 +245,7 @@ class InMemoryHybridStore:
         norms = np.linalg.norm(matrix, axis=1, keepdims=True)
         norms = np.where(norms == 0, 1.0, norms)
         self._embeddings = matrix / norms
-        tokenized_corpus = [tokenize_spanish(c.content) for c in self._chunks]
+        tokenized_corpus = [tokenize_text(c.content) for c in self._chunks]
         self._bm25 = BM25Plus(tokenized_corpus)
 
     def _save(self) -> None:
@@ -293,7 +293,7 @@ class InMemoryHybridStore:
         }
         for chunk in chunks:
             if chunk.embedding is None:
-                raise ValueError("Cada chunk debe tener embedding antes de insertarse.")
+                raise ValueError("Every chunk must have an embedding before upsert.")
             key = (chunk.doc_id, chunk.page_number, chunk.chunk_index)
             if key in existing_by_key:
                 self._chunks[existing_by_key[key]] = chunk
@@ -320,7 +320,7 @@ class InMemoryHybridStore:
 
         candidate_k = min(max(top_k * 2, 20), len(self._chunks))
 
-        # 1. Búsqueda vectorial por similitud coseno
+        # 1. Vector cosine similarity search
         q_vec = np.array(query_embedding, dtype=np.float32)
         q_norm = np.linalg.norm(q_vec)
         if q_norm > 0:
@@ -329,13 +329,13 @@ class InMemoryHybridStore:
         vec_order = np.argsort(-cos_scores)[:candidate_k]
         vec_ranks = {int(idx): rank for rank, idx in enumerate(vec_order, start=1)}
 
-        # 2. Búsqueda léxica BM25Okapi
-        query_tokens = tokenize_spanish(query)
+        # 2. Lexical BM25Plus search
+        query_tokens = tokenize_text(query)
         bm25_scores = self._bm25.get_scores(query_tokens) if query_tokens else np.zeros(len(self._chunks))
         bm25_order = [int(i) for i in np.argsort(-bm25_scores)[:candidate_k] if bm25_scores[i] > 0]
         lex_ranks = {idx: rank for rank, idx in enumerate(bm25_order, start=1)}
 
-        # 3. Fusión Reciprocal Rank Fusion (RRF)
+        # 3. Reciprocal Rank Fusion (RRF)
         candidate_indices = set(vec_ranks.keys()) | set(lex_ranks.keys())
         scored: list[tuple[float, int]] = []
         for idx in candidate_indices:

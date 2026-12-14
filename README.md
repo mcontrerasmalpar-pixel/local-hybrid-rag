@@ -1,79 +1,79 @@
-# RAG Completo (100% Local: PostgreSQL + pgvector + BM25/FTS + Cross-Encoder + Ollama)
+# Full Local RAG Pipeline (PostgreSQL + pgvector + BM25/FTS + Cross-Encoder + Ollama)
 
-Pipeline completo de **Retrieval-Augmented Generation (RAG)** diseñado con estándares de producción y 100% local:
+An end-to-end, **100% local Retrieval-Augmented Generation (RAG)** pipeline built with production engineering practices:
 
 ```
-PDFs ─▶ Extracción por página (pypdf)
-     ─▶ Chunking con solapamiento y metadatos
-     ─▶ Embeddings locales (SentenceTransformers)
-     ─▶ Almacén Híbrido: pgvector (HNSW coseno) + FTS/BM25 (GIN) fusionados con RRF
-     ─▶ Reranking local (Cross-Encoder)
-     ─▶ Generación anclada con citas [doc_id p.X] (Ollama)
-     ─▶ Evaluación automatizada: Recall@k, MRR y Faithfulness (AI-as-Judge)
+PDFs ─▶ Page-level extraction (pypdf)
+     ─▶ Sentence-aware chunking with overlap & citation metadata
+     ─▶ Local embeddings (SentenceTransformers)
+     ─▶ Hybrid Store: pgvector (HNSW cosine) + FTS/BM25 (GIN) fused via RRF
+     ─▶ Local Cross-Encoder reranking
+     ─▶ Grounded generation with verifiable inline citations [doc_id p.X] (Ollama)
+     ─▶ Automated evaluation: Recall@k, MRR, and AI-as-Judge Faithfulness
 ```
 
 ---
 
-## Requisitos
+## Requirements
 
-- **Python 3.11–3.13** y [`uv`](https://docs.astral.sh/uv/)
-- **Docker Desktop** (para PostgreSQL 16 + `pgvector`)
-- **Ollama** con un modelo local instalado (por defecto `qwen2:7b`)
+- **Python 3.11–3.13** and [`uv`](https://docs.astral.sh/uv/)
+- **Docker Desktop** (for PostgreSQL 16 + `pgvector`)
+- **Ollama** with a local model installed (default: `qwen2:7b`)
 
 ---
 
-## Inicio rápido
+## Quick Start
 
-### 1. Instalar dependencias
+### 1. Install dependencies
 
 ```powershell
 uv sync --extra dev --python 3.12
 Copy-Item .env.example .env
 ```
 
-### 2. Generar PDFs de ejemplo y dataset de 10 preguntas
+### 2. Generate sample PDFs and the 10-question evaluation dataset
 
 ```powershell
 uv run python scripts/generate_sample_pdfs.py
 ```
 
-Esto crea 4 PDFs técnicos multipágina en `data/pdfs/` y el dataset dorado en `data/eval_questions.json`.
+This creates 4 realistic multi-page technical PDFs in `data/pdfs/` and the golden evaluation dataset in `data/eval_questions.json`.
 
-### 3. Levantar PostgreSQL + pgvector (Docker)
+### 3. Start PostgreSQL + pgvector (Docker)
 
 ```powershell
 docker compose up -d
 ```
 
-> **Modo sin Docker (`--backend memory`):** si Docker no está encendido, todos los scripts soportan `--backend memory` (usa `BM25Okapi` + similitud coseno en NumPy + RRF con la misma interfaz que `pgvector`).
+> **Dockerless mode (`--backend memory`):** if Docker is not running, every CLI script supports `--backend memory` (uses `BM25Plus` + NumPy cosine similarity + RRF behind the same `HybridStore` interface).
 
-### 4. Ingestar PDFs
+### 4. Ingest PDFs
 
 ```powershell
-# Con PostgreSQL + pgvector
+# With PostgreSQL + pgvector
 uv run python scripts/ingest.py --pdf-dir data/pdfs --reset
 
-# O en modo local sin Docker
+# Or local in-memory mode without Docker
 uv run python scripts/ingest.py --pdf-dir data/pdfs --backend memory --reset
 ```
 
-### 5. Hacer una consulta con citas
+### 5. Run a grounded query with citations
 
 ```powershell
-uv run python scripts/query.py "¿Cada cuántos días se rotan las claves CMK y los secretos de aplicación?"
+uv run python scripts/query.py "How often must Customer Master Keys (CMKs) and application secrets be rotated?"
 ```
 
-### 6. Ejecutar evaluación (Recall@k, MRR y Faithfulness con AI-as-Judge)
+### 6. Run automated evaluation (Recall@k, MRR, and AI-as-Judge Faithfulness)
 
 ```powershell
 uv run python scripts/evaluate.py --dataset data/eval_questions.json --k 3
 ```
 
-Genera una tabla comparativa (pre-rerank vs. post-rerank) y guarda el detalle completo en `eval_report.json`.
+Prints a per-question comparison table (pre-rerank vs. post-rerank) and saves the full JSON report to `eval_report.json`.
 
 ---
 
-## Pruebas automatizadas
+## Running Tests
 
 ```powershell
 uv run pytest -v
@@ -81,19 +81,19 @@ uv run pytest -v
 
 ---
 
-## Frases clave para diagnosticar los 3 fallos típicos en RAG
+## Diagnosing the 3 Typical RAG Failure Modes
 
-1. **Mal chunking:**
-   > *"Si la respuesta correcta existe en el documento pero llega cortada a la mitad o mezclada con secciones irrelevantes, el cuello de botella es el chunking: ajusto el tamaño y el overlap respetando límites estructurales (títulos/párrafos) antes de tocar el LLM."*
+1. **Poor chunking:**
+   > *"If the right answer exists in the source document but arrives cut in half or diluted with unrelated sections, the bottleneck is chunking: I tune chunk size and overlap around structural boundaries (headings and paragraphs) before touching the LLM."*
 
-2. **Retrieval irrelevante:**
-   > *"Si el chunk correcto ni siquiera entra en el top-k (bajo Recall@k o MRR), es un problema de recuperación: combino búsqueda léxica (BM25/FTS) y vectorial con RRF para capturar tanto términos exactos como semántica, y añado un Cross-Encoder reranker para subir la evidencia útil a las primeras posiciones."*
+2. **Irrelevant retrieval:**
+   > *"If the relevant chunk never makes it into the top-k (low Recall@k or MRR), it is a retrieval problem: I combine lexical search (BM25/FTS) with vector search via RRF to capture both exact terms and semantics, then apply a Cross-Encoder reranker to promote the best evidence to the top."*
 
-3. **Alucinación:**
-   > *"Si el chunk correcto sí está en el contexto pero el modelo inventa cifras o afirma cosas no soportadas (bajo Faithfulness con AI-as-Judge), es un fallo de generación: endurezco el prompt con abstención explícita, exijo citas verificables por afirmación (`[doc_id p.X]`), bajo la temperatura a 0 y valido la fidelidad automáticamente antes de desplegar."*
+3. **Hallucination:**
+   > *"If the right chunk is present in the context yet the model fabricates figures or unsupported claims (low AI-as-Judge Faithfulness), it is a generation problem: I tighten the prompt with explicit abstention rules, enforce per-claim inline citations (`[doc_id p.X]`), set temperature to 0, and gate releases with automated faithfulness checks."*
 
 ---
 
-## Licencia
+## License
 
-Distribuido bajo **Apache License 2.0**. Consulta el archivo [LICENSE](LICENSE).
+Licensed under the **Apache License 2.0**. See [LICENSE](LICENSE) for details.

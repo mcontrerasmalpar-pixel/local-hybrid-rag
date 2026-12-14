@@ -1,4 +1,4 @@
-"""Modelos de datos del pipeline RAG y evaluación."""
+"""Core data models for the RAG pipeline and evaluation."""
 
 from __future__ import annotations
 

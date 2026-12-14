@@ -1,4 +1,4 @@
-"""Cliente local de Ollama para generación con citas y evaluación AI-as-Judge."""
+"""Local Ollama HTTP client for grounded citation generation and AI-as-Judge evaluation."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ _CITATION_RE = re.compile(r"\[([a-zA-Z0-9_\-]+)\s+p\.(\d+)\]")
 
 
 def extract_citations(answer: str) -> list[str]:
-    """Extrae etiquetas de citas con formato [doc_id p.X] manteniendo orden sin duplicados."""
+    """Extract [doc_id p.X] citation labels while preserving order and deduplicating."""
     seen: set[str] = set()
     citations: list[str] = []
     for doc_id, page in _CITATION_RE.findall(answer):
@@ -29,14 +29,14 @@ def _format_context(chunks: list[RetrievedChunk]) -> str:
     blocks = []
     for idx, chunk in enumerate(chunks, start=1):
         blocks.append(
-            f"Fragmento {idx} — Fuente: {chunk.citation_label}\n"
+            f"Passage {idx} — Source: {chunk.citation_label}\n"
             f"{chunk.content}"
         )
     return "\n\n---\n\n".join(blocks)
 
 
 def _extract_json_object(raw_text: str) -> dict[str, Any]:
-    """Extrae el primer objeto JSON válido de una respuesta LLM."""
+    """Extract the first valid JSON object from an LLM response."""
     text = raw_text.strip()
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*", "", text)
@@ -52,7 +52,7 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
 
 
 class OllamaClient:
-    """Cliente HTTP ligero para el servidor local de Ollama."""
+    """Lightweight HTTP client for a local Ollama server."""
 
     def __init__(
         self,
@@ -94,23 +94,23 @@ class OllamaClient:
         chunks: list[RetrievedChunk],
     ) -> str:
         if not chunks:
-            return "No encuentro suficiente información en los documentos recuperados para responder esta pregunta."
+            return "I could not find enough information in the retrieved documents to answer this question."
 
         system_prompt = (
-            "Eres un asistente técnico de AndesCloud Ingeniería. "
-            "Responde ÚNICAMENTE utilizando la información explícita en los fragmentos de contexto proporcionados. "
-            "Reglas estrictas:\n"
-            "1. Cada afirmación factual debe incluir su cita exacta al final usando el formato [doc_id p.X], "
-            "por ejemplo: [politica_seguridad_datos p.1].\n"
-            "2. No inventes cifras, plazos, políticas ni detalles que no aparezcan en el contexto.\n"
-            "3. Si el contexto no contiene la respuesta, indica explícitamente que no hay suficiente información "
-            "en los documentos proporcionados.\n"
-            "4. Responde en español, de forma clara, precisa y concisa."
+            "You are a technical assistant for AndesCloud Engineering. "
+            "Answer ONLY using facts explicitly stated in the provided context passages. "
+            "Strict rules:\n"
+            "1. Every factual claim must end with its exact inline citation in the format [doc_id p.X], "
+            "for example: [data_security_policy p.1].\n"
+            "2. Never invent numbers, SLAs, policies, or details that are not present in the context.\n"
+            "3. If the context does not contain the answer, explicitly state that there is not enough "
+            "information in the provided documents.\n"
+            "4. Respond in English, clearly, accurately, and concisely."
         )
         user_prompt = (
-            f"Contexto recuperado:\n\n{_format_context(chunks)}\n\n"
-            f"Pregunta del usuario: {question}\n\n"
-            "Respuesta con citas exactas:"
+            f"Retrieved context:\n\n{_format_context(chunks)}\n\n"
+            f"User question: {question}\n\n"
+            "Grounded answer with exact citations:"
         )
         return self._chat(
             messages=[
@@ -127,27 +127,25 @@ class OllamaClient:
         answer: str,
         chunks: list[RetrievedChunk],
     ) -> JudgeResult:
-        """Evalúa faithfulness (fidelidad al contexto) mediante AI-as-Judge."""
+        """Evaluate faithfulness to retrieved context using AI-as-Judge."""
         system_prompt = (
-            "Eres un evaluador estricto de fidelidad (faithfulness) para sistemas RAG. "
-            "Tu tarea es verificar si TODAS las afirmaciones factuales de la RESPUESTA están "
-            "respaldadas directamente por el CONTEXTO recuperado.\n"
-            "No evalúes con conocimiento externo: si una afirmación no aparece en el contexto, "
-            "márcala como no respaldada (unsupported).\n"
-            "Devuelve EXCLUSIVAMENTE un objeto JSON válido con esta estructura:\n"
+            "You are a strict faithfulness evaluator for RAG systems. "
+            "Verify whether EVERY factual claim in the ANSWER is directly supported by the retrieved CONTEXT.\n"
+            "Do not rely on outside knowledge: if a claim is not present in the context, mark it as unsupported.\n"
+            "Return EXCLUSIVELY a valid JSON object matching this schema:\n"
             "{\n"
-            '  "supported_claims": ["afirmación respaldada 1", ...],\n'
-            '  "unsupported_claims": ["afirmación no respaldada o inventada 1", ...],\n'
-            '  "faithfulness_score": 0.0 a 1.0,\n'
-            '  "reasoning": "explicación breve en español"\n'
+            '  "supported_claims": ["supported claim 1", ...],\n'
+            '  "unsupported_claims": ["unsupported or fabricated claim 1", ...],\n'
+            '  "faithfulness_score": 0.0 to 1.0,\n'
+            '  "reasoning": "brief explanation in English"\n'
             "}\n"
-            "Donde faithfulness_score = len(supported_claims) / max(1, len(supported_claims) + len(unsupported_claims))."
+            "Where faithfulness_score = len(supported_claims) / max(1, len(supported_claims) + len(unsupported_claims))."
         )
         user_prompt = (
-            f"PREGUNTA:\n{question}\n\n"
-            f"CONTEXTO RECUPERADO:\n{_format_context(chunks)}\n\n"
-            f"RESPUESTA DEL SISTEMA RAG:\n{answer}\n\n"
-            "Evalúa la fidelidad y responde solo en JSON:"
+            f"QUESTION:\n{question}\n\n"
+            f"RETRIEVED CONTEXT:\n{_format_context(chunks)}\n\n"
+            f"RAG SYSTEM ANSWER:\n{answer}\n\n"
+            "Evaluate faithfulness and respond with JSON only:"
         )
         raw = self._chat(
             messages=[
@@ -168,7 +166,6 @@ class OllamaClient:
             else:
                 computed_score = float(parsed.get("faithfulness_score", 0.0))
             score = max(0.0, min(1.0, float(parsed.get("faithfulness_score", computed_score))))
-            # Si el modelo entregó claims pero puso score incoherente, preferimos la razón exacta
             if total > 0:
                 score = round(computed_score, 4)
             return JudgeResult(
@@ -182,7 +179,7 @@ class OllamaClient:
             return JudgeResult(
                 faithfulness_score=0.0,
                 supported_claims=[],
-                unsupported_claims=[f"Error parseando salida del juez: {exc}"],
-                reasoning="No se pudo parsear el JSON devuelto por el modelo juez.",
+                unsupported_claims=[f"Failed to parse judge output: {exc}"],
+                reasoning="Could not parse the JSON returned by the judge model.",
                 raw_response=raw,
             )

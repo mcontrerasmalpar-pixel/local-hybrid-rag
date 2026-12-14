@@ -1,4 +1,4 @@
--- Inicialización de esquema para RAG híbrido (pgvector + FTS/BM25)
+-- Database schema initialization for hybrid RAG (pgvector + FTS/BM25)
 CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE IF NOT EXISTS chunks (
@@ -11,18 +11,18 @@ CREATE TABLE IF NOT EXISTS chunks (
     token_estimate INT NOT NULL DEFAULT 0,
     embedding vector(384) NOT NULL,
     content_tsv tsvector GENERATED ALWAYS AS (
-        to_tsvector('spanish', coalesce(content, ''))
+        to_tsvector('english', coalesce(content, ''))
     ) STORED,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (doc_id, page_number, chunk_index)
 );
 
--- Índice HNSW para búsqueda vectorial aproximada por similitud coseno
+-- HNSW index for approximate nearest neighbor search using cosine distance
 CREATE INDEX IF NOT EXISTS idx_chunks_embedding_hnsw
     ON chunks USING hnsw (embedding vector_cosine_ops)
     WITH (m = 16, ef_construction = 64);
 
--- Índice GIN para búsqueda léxica (Full-Text Search / BM25-like)
+-- GIN index for lexical Full-Text Search (BM25-like ranking)
 CREATE INDEX IF NOT EXISTS idx_chunks_content_tsv_gin
     ON chunks USING gin (content_tsv);
 
